@@ -44,3 +44,14 @@ test('remove throws for unknown id', () => {
   const store = createStore();
   assert.throws(() => store.remove(7), /Todo 7 not found/);
 });
+
+test('list filters by status', () => {
+  const store = createStore();
+  const a = store.add('a');
+  store.add('b');
+  store.complete(a.id);
+  assert.deepEqual(store.list({ status: 'done' }).map((i) => i.title), ['a']);
+  assert.deepEqual(store.list({ status: 'pending' }).map((i) => i.title), ['b']);
+  assert.equal(store.list().length, 2);
+  assert.throws(() => store.list({ status: 'nope' }), /Unknown status/);
+});
