@@ -75,3 +75,12 @@ test('add accepts a priority', () => {
   assert.equal(store.add('x', { priority: 'high' }).priority, 'high');
   assert.throws(() => store.add('y', { priority: 'urgent' }), /Unknown priority: urgent/);
 });
+
+test('clearDone removes completed items', () => {
+  const store = createStore();
+  const a = store.add('a');
+  store.add('b');
+  store.complete(a.id);
+  assert.equal(store.clearDone().length, 1);
+  assert.equal(store.list().length, 1);
+});

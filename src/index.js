@@ -14,6 +14,7 @@ const commands = {
   rm: () => console.log(store.remove(id)),
   edit: () => console.log(store.edit(id, args.slice(1).join(' '))),
   list: () => console.log(store.list({ status: args[0] ?? 'all' })),
+  clear: () => console.log(store.clearDone()),
   export: () => process.stdout.write(toCsv(store.list({ status: args[0] ?? 'all' }))),
 };
 
