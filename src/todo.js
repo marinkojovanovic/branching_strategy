@@ -1,6 +1,6 @@
-export function createStore() {
-  const items = [];
-  let nextId = 1;
+export function createStore(initialItems = []) {
+  const items = initialItems.map((item) => ({ ...item }));
+  let nextId = items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 
   return {
     add(title) {
