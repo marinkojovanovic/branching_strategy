@@ -26,6 +26,15 @@ export function createStore(initialItems = []) {
       const [removed] = items.splice(indexOf(id), 1);
       return { ...removed };
     },
+    edit(id, title) {
+      if (typeof title !== 'string' || title.trim() === '') {
+        throw new Error('Title is required');
+      }
+      const item = items.find((i) => i.id === id);
+      if (!item) throw new Error(`Todo ${id} not found`);
+      item.title = title.trim();
+      return { ...item };
+    },
     list({ status = 'all' } = {}) {
       const filters = {
         all: () => true,
