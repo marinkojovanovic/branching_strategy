@@ -18,10 +18,7 @@ const commands = {
   clear: () => console.log(store.clearDone()),
   // Flag FEATURE_SEARCH (vlasnik: dev B, rok: v0.3.0). Nedovršeno: nema rangiranja ni fuzzy pretrage.
   ...(isEnabled('search') && {
-    search: () => {
-      const query = args.join(' ').toLowerCase();
-      console.log(store.list().filter((item) => item.text.toLowerCase().includes(query)));
-    },
+    search: () => console.log(store.search(args.join(' '))),
   }),
   export: () => process.stdout.write(toCsv(store.list({ status: args[0] ?? 'all' }))),
 };
