@@ -81,6 +81,6 @@ test('clearDone removes completed items', () => {
   const a = store.add('a');
   store.add('b');
   store.complete(a.id);
-  assert.equal(store.clearDone().length, 1);
-  assert.equal(store.list().length, 1);
+  assert.deepEqual(store.clearDone().map((i) => i.text), ['a']);
+  assert.deepEqual(store.list().map((i) => i.text), ['b']);
 });
