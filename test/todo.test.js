@@ -19,3 +19,15 @@ test('list returns copies', () => {
   store.list()[0].title = 'mutated';
   assert.equal(store.list()[0].title, 'x');
 });
+
+test('complete marks an item as done', () => {
+  const store = createStore();
+  const { id } = store.add('task');
+  assert.equal(store.complete(id).done, true);
+  assert.equal(store.list()[0].done, true);
+});
+
+test('complete throws for unknown id', () => {
+  const store = createStore();
+  assert.throws(() => store.complete(42), /Todo 42 not found/);
+});

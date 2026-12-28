@@ -11,6 +11,12 @@ export function createStore() {
       items.push(item);
       return item;
     },
+    complete(id) {
+      const item = items.find((i) => i.id === id);
+      if (!item) throw new Error(`Todo ${id} not found`);
+      item.done = true;
+      return { ...item };
+    },
     list() {
       return items.map((item) => ({ ...item }));
     },
