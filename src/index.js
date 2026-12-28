@@ -19,6 +19,9 @@ try {
     case 'rm':
       console.log(store.remove(id));
       break;
+    case 'edit':
+      console.log(store.edit(id, args.slice(1).join(' ')));
+      break;
     case 'list':
     case undefined:
       console.log(store.list({ status: args[0] ?? 'all' }));

@@ -24,3 +24,9 @@ test('export prints CSV', () => {
   assert.equal(res.status, 0);
   assert.equal(res.stdout, 'id,title,done\n1,milk,false\n');
 });
+
+test('edit changes a todo', () => {
+  const res = runCli(['edit', '1', 'bread']);
+  assert.equal(res.status, 0);
+  assert.match(res.stdout, /bread/);
+});
