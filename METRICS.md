@@ -83,6 +83,20 @@ U svakom paru oba developera krenu od istog `main`. Prvi spoji, drugi uradi `git
 - Prilagođavanje tuđem kodu u 3.2 urađeno je skriptama koje prepoznaju trenutno stanje (`title` ili `text`). Čovek bi to isto video jer je kod već u `main`, ali bi mu trebalo više vremena nego skripti.
 - Konflikti nisu nestali, nego su postali sitni i rešavaju se odmah, dok je kontekst svež. U ovom slučaju ih git nije ni prijavio, jer se izmene nisu preklapale u istim linijama.
 
+## Faza 4: release i hotfix (2026-12-28)
+
+- **Release = tag.** `.github/workflows/release.yml` (#22) na push `v*` taga pokrene lint i testove i napravi GitHub release sa beleškama iz PR-ova. Ručni koraci: samo `git tag` i `git push`.
+- **v0.1.0** je objavljen sa namernim bugom (#23): `clearDone` je čuvao završene stavke. Svih 21 test je prošao, jer je test proveravao samo *broj* stavki.
+- Posle release-a je `main` dobio nedovršenu komandu `search` iza flaga (#24), pa `main` više nije bio spreman za objavljivanje kao hotfix.
+- **Hotfix tok:**
+  1. Popravka i jači test prvo u `main` (#25). Novi test pada na starom kodu.
+  2. `release/0.1` napravljen od taga `v0.1.0`, `cherry-pick -x` popravke, PR #26 u `release/0.1`, CI zelen.
+  3. Tag **v0.1.1** na `release/0.1`, pa automatski release. Beleške sadrže samo #26.
+  4. `release/0.1` obrisan (tag čuva stanje). **Nema vraćanja izmena nazad u `main`**, jer je popravka već tamo.
+- Provereno: `v0.1.1` ne sadrži `search`, a `clear` čuva nezavršene stavke.
+
+Alternativa koja je u trunk-based češća: **roll forward**, tj. popravka u `main` i odmah nov release iz `main`. To je moguće kad je sve nedovršeno iza flaga (ovde bi i `search` bio isključen), pa release grana uopšte nije potrebna.
+
 ## Zbirna tabela
 
 | Metrika | Duga grana (Faza 3.1) | Trunk-based | Cilj |
