@@ -4,20 +4,20 @@ import { createStore } from '../src/todo.js';
 
 test('add creates an item with incrementing id', () => {
   const store = createStore();
-  assert.deepEqual(store.add('first'), { id: 1, title: 'first', done: false });
+  assert.deepEqual(store.add('first'), { id: 1, text: 'first', done: false });
   assert.equal(store.add('second').id, 2);
 });
 
-test('add rejects empty title', () => {
+test('add rejects empty text', () => {
   const store = createStore();
-  assert.throws(() => store.add('  '), /Title is required/);
+  assert.throws(() => store.add('  '), /Text is required/);
 });
 
 test('list returns copies', () => {
   const store = createStore();
   store.add('x');
-  store.list()[0].title = 'mutated';
-  assert.equal(store.list()[0].title, 'x');
+  store.list()[0].text = 'mutated';
+  assert.equal(store.list()[0].text, 'x');
 });
 
 test('complete marks an item as done', () => {
@@ -36,8 +36,8 @@ test('remove deletes an item', () => {
   const store = createStore();
   const { id } = store.add('task');
   store.add('keep');
-  assert.equal(store.remove(id).title, 'task');
-  assert.deepEqual(store.list().map((i) => i.title), ['keep']);
+  assert.equal(store.remove(id).text, 'task');
+  assert.deepEqual(store.list().map((i) => i.text), ['keep']);
 });
 
 test('remove throws for unknown id', () => {
@@ -50,16 +50,22 @@ test('list filters by status', () => {
   const a = store.add('a');
   store.add('b');
   store.complete(a.id);
-  assert.deepEqual(store.list({ status: 'done' }).map((i) => i.title), ['a']);
-  assert.deepEqual(store.list({ status: 'pending' }).map((i) => i.title), ['b']);
+  assert.deepEqual(store.list({ status: 'done' }).map((i) => i.text), ['a']);
+  assert.deepEqual(store.list({ status: 'pending' }).map((i) => i.text), ['b']);
   assert.equal(store.list().length, 2);
   assert.throws(() => store.list({ status: 'nope' }), /Unknown status/);
 });
 
-test('edit changes the title', () => {
+test('edit changes the text', () => {
   const store = createStore();
   const { id } = store.add('old');
-  assert.equal(store.edit(id, ' new ').title, 'new');
-  assert.throws(() => store.edit(id, ''), /Title is required/);
+  assert.equal(store.edit(id, ' new ').text, 'new');
+  assert.throws(() => store.edit(id, ''), /Text is required/);
   assert.throws(() => store.edit(99, 'x'), /Todo 99 not found/);
+});
+
+test('createStore migrates legacy title field', () => {
+  const store = createStore([{ id: 1, title: 'legacy', done: false }]);
+  assert.equal(store.list()[0].text, 'legacy');
+  assert.equal(store.list()[0].title, undefined);
 });
