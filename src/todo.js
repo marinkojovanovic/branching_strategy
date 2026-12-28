@@ -1,3 +1,5 @@
+const PRIORITIES = ['low', 'normal', 'high'];
+
 // Fajlovi sačuvani pre preimenovanja imaju `title` umesto `text`.
 function migrate({ title, ...item }) {
   return { ...item, text: item.text ?? title };
@@ -14,11 +16,12 @@ export function createStore(initialItems = []) {
   }
 
   return {
-    add(text) {
+    add(text, { priority = 'normal' } = {}) {
       if (typeof text !== 'string' || text.trim() === '') {
         throw new Error('Text is required');
       }
-      const item = { id: nextId++, text: text.trim(), done: false };
+      if (!PRIORITIES.includes(priority)) throw new Error(`Unknown priority: ${priority}`);
+      const item = { id: nextId++, text: text.trim(), priority, done: false };
       items.push(item);
       return item;
     },
