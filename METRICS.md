@@ -97,15 +97,52 @@ U svakom paru oba developera krenu od istog `main`. Prvi spoji, drugi uradi `git
 
 Alternativa koja je u trunk-based češća: **roll forward**, tj. popravka u `main` i odmah nov release iz `main`. To je moguće kad je sve nedovršeno iza flaga (ovde bi i `search` bio isključen), pa release grana uopšte nije potrebna.
 
+## Faza 5: pokvaren `main` i stacked PR-ovi (2026-12-28)
+
+### 5.1 Pokvaren `main` (MTTR)
+Zaštita grane ne pušta crven PR u `main`, pa je simulirana „vremenska bomba“: registar flag-ova sa testom koji pada kad flagu istekne rok (#28). Rok je namerno bio 2 min posle otvaranja PR-a.
+
+| Vreme (UTC) | Događaj |
+|---|---|
+| 19:34:04 | rok za flag `search` ističe |
+| 19:34:15 | #28 spojen (CI u PR-u je bio zelen pre isteka roka) |
+| 19:34:31 | **CI na `main` crven** |
+| ~19:34:40 | otvoren nepovezan PR #29 (README) → **i on pada**, jer crven `main` blokira sve |
+| 19:35:21 | revert #30 spojen |
+| 19:35:38 | **CI na `main` zelen** |
+| posle | #29 rebase → zelen → spojen. #31 vraća registar sa realnim rokom (2027-03-31) |
+
+- **MTTR: 67s** od crvenog do zelenog CI-a (cilj < 10 min). Od merge-a do oporavka: 83s.
+- Pouka: prvo revert, pa onda prava popravka. Testovi koji zavise od vremena ili okruženja mogu proći u PR-u, a pasti na `main`.
+
+### 5.2 Stacked PR-ovi
+- #32 (store `search`) → `main`, a #33 (CLI koristi `store.search`) → `feat/search-store`.
+- **Zamka:** `gh pr merge 32 --squash --delete-branch` je obrisao baznu granu pre nego što je GitHub prebacio #33 na `main`, pa je GitHub **zatvorio #33**.
+- Oporavak: `git rebase --onto origin/main <stari commit koraka 1>` (0 konflikata), pa nov PR #34.
+- Pravilo: pre merge-a donjeg PR-a prebaci gornji na `main` (`gh pr edit 33 --base main`). Druga opcija je da baznu granu obriše GitHub-ovo „auto-delete“ podešavanje, koje prebacuje zavisne PR-ove.
+
+## Faza 6: ukupno (2026-12-28, 18:55–19:39 UTC)
+
+| | |
+|---|---|
+| PR-ova | 34 (33 spojena, 1 zatvoren: #33, zamka sa stacked PR-om) |
+| Diff po PR-u | prosek 21 linija, medijana 18, max 71 |
+| Otvaranje → merge | prosek 29s, medijana 23s, max 127s (#28, namerno čekanje) |
+| CI | 68 pokretanja, prosek 16s; 3 crvena (prvi bootstrap, vremenska bomba na `main`, blokiran #29) |
+| Release-ovi | v0.1.0, v0.1.1 (hotfix preko `release/0.1` + cherry-pick) |
+| Grane na kraju | samo `main` |
+
 ## Zbirna tabela
 
 | Metrika | Duga grana (Faza 3.1) | Trunk-based | Cilj |
 |---|---|---|---|
-| Prosečan životni vek grane | | < 1 min | < 1 dan |
-| Prosečan diff po PR-u (linije) | | 28 | < 200 |
-| Vreme od otvaranja PR-a do merge-a | | 25s | < 2h |
+| Prosečan životni vek grane | ceo posao (3 commit-a A, 5 B) | ~30s (prosek otvaranje → merge) | < 1 dan |
+| Prosečan diff po PR-u (linije) | 103 (A) / 78 (B) ukupno | 21 | < 200 |
+| Vreme od otvaranja PR-a do merge-a | – | 29s prosek | < 2h |
 | Broj merge konflikata | 10 (104 linije) + 1 semantički | 0 | ~0 |
-| Vreme rešavanja konflikata | | – | minuti |
-| Učestalost merge-a u `main` (dnevno) | | 6 | ≥ 1 |
-| MTTR za pokvaren `main` | | | < 10 min |
-| Broj aktivnih grana u bilo kom trenutku | | 1 | ≤ broj ljudi |
+| Vreme rešavanja konflikata | nije mereno (merge prekinut) | – | minuti |
+| Merge-ova u `main` | 1 veliki na kraju | 33 za ~45 min | ≥ 1 dnevno |
+| MTTR za pokvaren `main` | – | 67s | < 10 min |
+| Broj aktivnih grana u bilo kom trenutku | 3 (`main` + 2 duge) | 1–3 (kratko) | ≤ broj ljudi |
+
+Napomena: sve PR-ove su napravile skripte, bez ljudskog review-a. U pravom timu vremena bi bila duža (minuti do sati), ali odnos između dugih grana i trunk-based-a ostaje isti.
