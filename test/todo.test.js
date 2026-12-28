@@ -31,3 +31,16 @@ test('complete throws for unknown id', () => {
   const store = createStore();
   assert.throws(() => store.complete(42), /Todo 42 not found/);
 });
+
+test('remove deletes an item', () => {
+  const store = createStore();
+  const { id } = store.add('task');
+  store.add('keep');
+  assert.equal(store.remove(id).title, 'task');
+  assert.deepEqual(store.list().map((i) => i.title), ['keep']);
+});
+
+test('remove throws for unknown id', () => {
+  const store = createStore();
+  assert.throws(() => store.remove(7), /Todo 7 not found/);
+});
