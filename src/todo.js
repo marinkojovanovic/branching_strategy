@@ -23,8 +23,15 @@ export function createStore() {
       const [removed] = items.splice(index, 1);
       return { ...removed };
     },
-    list() {
-      return items.map((item) => ({ ...item }));
+    list({ status = 'all' } = {}) {
+      const filters = {
+        all: () => true,
+        done: (item) => item.done,
+        pending: (item) => !item.done,
+      };
+      const filter = filters[status];
+      if (!filter) throw new Error(`Unknown status: ${status}`);
+      return items.filter(filter).map((item) => ({ ...item }));
     },
   };
 }
