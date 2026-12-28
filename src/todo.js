@@ -17,6 +17,12 @@ export function createStore() {
       item.done = true;
       return { ...item };
     },
+    remove(id) {
+      const index = items.findIndex((i) => i.id === id);
+      if (index === -1) throw new Error(`Todo ${id} not found`);
+      const [removed] = items.splice(index, 1);
+      return { ...removed };
+    },
     list() {
       return items.map((item) => ({ ...item }));
     },
