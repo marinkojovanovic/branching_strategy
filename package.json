@@ -1,0 +1,14 @@
+{
+  "name": "branching-strategy-todo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mini todo app za testiranje trunk-based branching strategije",
+  "type": "module",
+  "bin": { "todo": "src/index.js" },
+  "scripts": {
+    "start": "node src/index.js",
+    "lint": "node --check src/*.js test/*.js",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=20" }
+}
