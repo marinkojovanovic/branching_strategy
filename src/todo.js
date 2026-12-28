@@ -50,6 +50,10 @@ export function createStore(initialItems = []) {
       items.push(...kept);
       return removed.map((item) => ({ ...item }));
     },
+    search(query) {
+      const needle = query.trim().toLowerCase();
+      return items.filter((i) => i.text.toLowerCase().includes(needle)).map((item) => ({ ...item }));
+    },
     list({ status = 'all' } = {}) {
       const filters = {
         all: () => true,

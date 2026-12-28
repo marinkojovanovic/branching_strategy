@@ -84,3 +84,10 @@ test('clearDone removes completed items', () => {
   assert.deepEqual(store.clearDone().map((i) => i.text), ['a']);
   assert.deepEqual(store.list().map((i) => i.text), ['b']);
 });
+
+test('search matches text case-insensitively', () => {
+  const store = createStore();
+  store.add('Buy Milk');
+  store.add('pay bills');
+  assert.deepEqual(store.search('  milk ').map((i) => i.text), ['Buy Milk']);
+});
