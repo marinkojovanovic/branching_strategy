@@ -4,7 +4,7 @@ import { createStore } from '../src/todo.js';
 
 test('add creates an item with incrementing id', () => {
   const store = createStore();
-  assert.deepEqual(store.add('first'), { id: 1, text: 'first', done: false });
+  assert.deepEqual(store.add('first'), { id: 1, text: 'first', priority: 'normal', done: false });
   assert.equal(store.add('second').id, 2);
 });
 
@@ -68,4 +68,10 @@ test('createStore migrates legacy title field', () => {
   const store = createStore([{ id: 1, title: 'legacy', done: false }]);
   assert.equal(store.list()[0].text, 'legacy');
   assert.equal(store.list()[0].title, undefined);
+});
+
+test('add accepts a priority', () => {
+  const store = createStore();
+  assert.equal(store.add('x', { priority: 'high' }).priority, 'high');
+  assert.throws(() => store.add('y', { priority: 'urgent' }), /Unknown priority: urgent/);
 });
