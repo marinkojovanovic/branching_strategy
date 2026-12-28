@@ -55,3 +55,11 @@ test('list filters by status', () => {
   assert.equal(store.list().length, 2);
   assert.throws(() => store.list({ status: 'nope' }), /Unknown status/);
 });
+
+test('edit changes the title', () => {
+  const store = createStore();
+  const { id } = store.add('old');
+  assert.equal(store.edit(id, ' new ').title, 'new');
+  assert.throws(() => store.edit(id, ''), /Title is required/);
+  assert.throws(() => store.edit(99, 'x'), /Todo 99 not found/);
+});
