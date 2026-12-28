@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { createStore } from './todo.js';
 import { loadItems, saveItems } from './storage.js';
-import { isEnabled } from './flags.js';
 import { toCsv } from './csv.js';
 
 const file = process.env.TODO_FILE ?? 'todos.json';
@@ -25,7 +24,6 @@ try {
       console.log(store.list({ status: args[0] ?? 'all' }));
       break;
     case 'export':
-      if (!isEnabled('csv_export')) throw new Error(`Unknown command: ${command}`);
       process.stdout.write(toCsv(store.list({ status: args[0] ?? 'all' })));
       break;
     default:

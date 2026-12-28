@@ -19,14 +19,8 @@ function runCli(args, env = {}) {
   }
 }
 
-test('export is hidden when csv_export flag is off', () => {
+test('export prints CSV', () => {
   const res = runCli(['export']);
-  assert.equal(res.status, 1);
-  assert.match(res.stderr, /Unknown command: export/);
-});
-
-test('export prints CSV when csv_export flag is on', () => {
-  const res = runCli(['export'], { FEATURE_CSV_EXPORT: 'true' });
   assert.equal(res.status, 0);
   assert.equal(res.stdout, 'id,title,done\n1,milk,false\n');
 });
