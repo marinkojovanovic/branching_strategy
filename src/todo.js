@@ -43,6 +43,11 @@ export function createStore(initialItems = []) {
       item.text = text.trim();
       return { ...item };
     },
+    clearDone() {
+      const removed = items.filter((i) => i.done);
+      items.splice(0, items.length, ...items.filter((i) => !i.done));
+      return removed.map((item) => ({ ...item }));
+    },
     list({ status = 'all' } = {}) {
       const filters = {
         all: () => true,
