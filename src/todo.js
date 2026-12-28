@@ -2,6 +2,12 @@ export function createStore(initialItems = []) {
   const items = initialItems.map((item) => ({ ...item }));
   let nextId = items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 
+  function indexOf(id) {
+    const index = items.findIndex((i) => i.id === id);
+    if (index === -1) throw new Error(`Todo ${id} not found`);
+    return index;
+  }
+
   return {
     add(title) {
       if (typeof title !== 'string' || title.trim() === '') {
@@ -12,15 +18,12 @@ export function createStore(initialItems = []) {
       return item;
     },
     complete(id) {
-      const item = items.find((i) => i.id === id);
-      if (!item) throw new Error(`Todo ${id} not found`);
+      const item = items[indexOf(id)];
       item.done = true;
       return { ...item };
     },
     remove(id) {
-      const index = items.findIndex((i) => i.id === id);
-      if (index === -1) throw new Error(`Todo ${id} not found`);
-      const [removed] = items.splice(index, 1);
+      const [removed] = items.splice(indexOf(id), 1);
       return { ...removed };
     },
     list({ status = 'all' } = {}) {
