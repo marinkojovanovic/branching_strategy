@@ -2,6 +2,7 @@
 import { createStore } from './todo.js';
 import { loadItems, saveItems } from './storage.js';
 import { toCsv } from './csv.js';
+import { isEnabled } from './flags.js';
 
 const file = process.env.TODO_FILE ?? 'todos.json';
 const store = createStore(loadItems(file));
@@ -15,6 +16,13 @@ const commands = {
   edit: () => console.log(store.edit(id, args.slice(1).join(' '))),
   list: () => console.log(store.list({ status: args[0] ?? 'all' })),
   clear: () => console.log(store.clearDone()),
+  // Flag FEATURE_SEARCH (vlasnik: dev B, rok: v0.3.0). Nedovršeno: nema rangiranja ni fuzzy pretrage.
+  ...(isEnabled('search') && {
+    search: () => {
+      const query = args.join(' ').toLowerCase();
+      console.log(store.list().filter((item) => item.text.toLowerCase().includes(query)));
+    },
+  }),
   export: () => process.stdout.write(toCsv(store.list({ status: args[0] ?? 'all' }))),
 };
 

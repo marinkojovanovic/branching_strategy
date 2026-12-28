@@ -30,3 +30,10 @@ test('edit changes a todo', () => {
   assert.equal(res.status, 0);
   assert.match(res.stdout, /bread/);
 });
+
+test('search is hidden without flag and works with it', () => {
+  assert.equal(runCli(['search', 'mil']).status, 1);
+  const res = runCli(['search', 'MIL'], { FEATURE_SEARCH: 'true' });
+  assert.equal(res.status, 0);
+  assert.match(res.stdout, /milk/);
+});
