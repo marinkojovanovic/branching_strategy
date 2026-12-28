@@ -1,4 +1,4 @@
-const COLUMNS = ['id', 'title', 'done'];
+const COLUMNS = ['id', 'text', 'done'];
 
 // RFC 4180: polje sa zarezom, navodnikom ili novim redom ide pod navodnike,
 // a navodnici unutar polja se dupliraju.

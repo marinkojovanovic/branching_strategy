@@ -1,5 +1,10 @@
+// Fajlovi sačuvani pre preimenovanja imaju `title` umesto `text`.
+function migrate({ title, ...item }) {
+  return { ...item, text: item.text ?? title };
+}
+
 export function createStore(initialItems = []) {
-  const items = initialItems.map((item) => ({ ...item }));
+  const items = initialItems.map(migrate);
   let nextId = items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 
   function indexOf(id) {
@@ -9,11 +14,11 @@ export function createStore(initialItems = []) {
   }
 
   return {
-    add(title) {
-      if (typeof title !== 'string' || title.trim() === '') {
-        throw new Error('Title is required');
+    add(text) {
+      if (typeof text !== 'string' || text.trim() === '') {
+        throw new Error('Text is required');
       }
-      const item = { id: nextId++, title: title.trim(), done: false };
+      const item = { id: nextId++, text: text.trim(), done: false };
       items.push(item);
       return item;
     },
@@ -26,13 +31,13 @@ export function createStore(initialItems = []) {
       const [removed] = items.splice(indexOf(id), 1);
       return { ...removed };
     },
-    edit(id, title) {
-      if (typeof title !== 'string' || title.trim() === '') {
-        throw new Error('Title is required');
+    edit(id, text) {
+      if (typeof text !== 'string' || text.trim() === '') {
+        throw new Error('Text is required');
       }
       const item = items.find((i) => i.id === id);
       if (!item) throw new Error(`Todo ${id} not found`);
-      item.title = title.trim();
+      item.text = text.trim();
       return { ...item };
     },
     list({ status = 'all' } = {}) {

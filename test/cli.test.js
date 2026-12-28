@@ -22,7 +22,7 @@ function runCli(args, env = {}) {
 test('export prints CSV', () => {
   const res = runCli(['export']);
   assert.equal(res.status, 0);
-  assert.equal(res.stdout, 'id,title,done\n1,milk,false\n');
+  assert.equal(res.stdout, 'id,text,done\n1,milk,false\n');
 });
 
 test('edit changes a todo', () => {
