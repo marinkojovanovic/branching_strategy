@@ -45,7 +45,7 @@ export function createStore(initialItems = []) {
     },
     clearDone() {
       const removed = items.filter((i) => i.done);
-      const kept = items.filter((i) => i.done);
+      const kept = items.filter((i) => !i.done);
       items.length = 0;
       items.push(...kept);
       return removed.map((item) => ({ ...item }));
